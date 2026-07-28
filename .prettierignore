@@ -1,0 +1,7 @@
+dist
+node_modules
+coverage
+src/shared/types/schema.d.ts
+public/mockServiceWorker.js
+pnpm-lock.yaml
+package-lock.json
