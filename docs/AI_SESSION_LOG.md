@@ -73,4 +73,32 @@
 - `npm run typecheck` / `build` / `lint` / `test` 통과 확인 후 커밋.
 - MSW 응답이 OAS 스키마와 일치함을 핸들러 테스트로 확인.
 
-_이후 페이지 기능 구현 단계의 기록은 진행하며 갱신합니다._
+## 8. 개발 컨벤션 적용 + 기능 구현 (2차)
+
+제공된 `conventions/` 16개 문서를 읽고 이 프로젝트 스택에 맞춰 적용했다. 원본은 `docs/conventions/`로
+복사, 적용본은 `CLAUDE.md`에 정리(스택 델타 포함).
+
+**사람이 결정한 것**: React Compiler 켬(컨벤션 상정 [A] 경로), 컨벤션을 CLAUDE.md + docs/conventions
+양쪽에 반영.
+
+**스택 델타(컨벤션 전제 Next 16 → 이 프로젝트 Vite)**:
+- Next 전용 규칙(Server Component·`params await`·`error.tsx` 등)은 미적용, 라우팅은 React Router,
+  에러 경계는 `react-error-boundary`.
+- 렌더 최적화 [A]: React Compiler(`@rolldown/plugin-babel` + `reactCompilerPreset`, Vite 8/oxc 환경).
+  수동 memo 없이 Rules of React 준수 + eslint 플러그인.
+- React 19 `ref`는 일반 prop(`forwardRef` 제거).
+- MSW 유지: 과제에 실제 백엔드가 없어 목킹이 요구사항 → 컨벤션의 "테스트 목킹 안 함"은 미적용.
+
+**적용한 핵심 규칙**: UI/비즈니스 로직 3층 분리(hooks/page/sections), 상태 단일 책임·colocation,
+디자인 토큰 Primitive→Semantic 2계층 + `cn()`/`tailwind-variants`, Radix Dialog(a11y), TanStack Query
+위임(무한쿼리·invalidate), 가상화(react-virtual), 폼 RHF+Zod, 라우트 레벨 Error Boundary.
+
+**구현**: 대시보드 · 로그인(폼 검증·에러 모달) · 할 일 목록(가상+무한 스크롤) · 상세(404·삭제 확인
+모달·redirect) · 회원정보.
+
+**실무 이슈**: Vite 8 + `@vitejs/plugin-react` 6은 oxc 기반이라 `react({babel})`가 없음 →
+`@rolldown/plugin-babel` + `reactCompilerPreset`로 React Compiler 연결. jsdom 테스트에서 MSW는 요청을
+jsdom origin(`localhost:3000`)으로 해석 → 테스트 fetch/axios를 같은 origin으로 맞춤.
+
+**검증(2차)**: 타입 0 에러 · lint 0 에러(경고 3: Fast Refresh 2 + 가상화 컴포넌트 compiler skip 1) ·
+테스트 17개 통과 · 빌드 성공(번들에 React Compiler 산출물 확인).

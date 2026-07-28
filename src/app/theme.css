@@ -1,0 +1,99 @@
+/* ============================================================================
+ * Design tokens — 3 layers (design-system.md §1): Primitive → Semantic → usage.
+ *
+ *   Primitive (raw palette)   : plain :root vars, NOT exposed as utilities.
+ *   Semantic  (@theme)        : the ONLY tokens components use → generate both
+ *                               CSS vars and Tailwind utilities (bg-primary, ...).
+ *   App tokens (z-index)      : stacking scale for overlays.
+ *
+ * Rule: components reference SEMANTIC tokens only, never primitives. Changing
+ * "primary = purple" is then a one-line edit here.
+ * ==========================================================================*/
+@import 'tailwindcss';
+/* Pretendard, self-hosted via npm (no CDN). Dynamic subset + font-display: swap. */
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+
+/* --- Primitive layer (raw values) — do not use directly in components ------- */
+:root {
+  --blue-500: #3b82f6;
+  --blue-600: #2563eb;
+  --blue-700: #1d4ed8;
+
+  --red-500: #ef4444;
+  --red-600: #dc2626;
+  --red-700: #b91c1c;
+
+  --green-600: #16a34a;
+
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-700: #374151;
+  --gray-900: #111827;
+
+  --white: #ffffff;
+}
+
+/* --- Semantic layer (@theme) — components use ONLY these ------------------- */
+@theme {
+  --font-sans:
+    'Pretendard Variable', Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo',
+    'Malgun Gothic', sans-serif;
+
+  /* interactive / brand */
+  --color-primary: var(--blue-600);
+  --color-primary-hover: var(--blue-700);
+  --color-primary-fg: var(--white);
+
+  /* destructive */
+  --color-danger: var(--red-600);
+  --color-danger-hover: var(--red-700);
+  --color-danger-fg: var(--white);
+
+  /* status */
+  --color-success: var(--green-600);
+
+  /* disabled */
+  --color-disabled: var(--gray-200);
+  --color-disabled-fg: var(--gray-400);
+
+  /* surfaces */
+  --color-bg: var(--gray-50);
+  --color-surface: var(--white);
+  --color-muted: var(--gray-100);
+  --color-overlay: rgb(0 0 0 / 0.45);
+
+  /* text (semantic steps) */
+  --color-fg: var(--gray-900);
+  --color-fg-muted: var(--gray-500);
+  --color-fg-subtle: var(--gray-400);
+
+  /* borders */
+  --color-border: var(--gray-200);
+  --color-border-strong: var(--gray-300);
+
+  /* radius */
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+}
+
+/* --- App tokens: z-index stacking scale (design-system.md §1) --------------- */
+:root {
+  --z-dropdown: 1000;
+  --z-overlay: 1100;
+  --z-modal: 1200;
+  --z-toast: 1300;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-fg);
+  }
+}

@@ -1,8 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@/shared/styles/theme.css';
+import '@/app/theme.css';
 import { AppProviders } from '@/app/providers';
-import { bootstrapAuth } from '@/shared/lib/apiClient';
+import { bootstrapAuth } from '@/lib/apiClient';
 
 async function enableMocking() {
   // This assignment ships no real backend, so MSW runs in EVERY environment —

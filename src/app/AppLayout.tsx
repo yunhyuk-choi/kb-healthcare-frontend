@@ -1,25 +1,27 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { ErrorBoundary } from 'react-error-boundary';
 import { LayoutDashboard, ListTodo, LogIn, User } from 'lucide-react';
-import { useIsAuthenticated } from '@/shared/lib/useAuth';
+import { cn } from '@/lib/cn';
+import { useIsAuthenticated } from '@/stores/authStore';
+import { RouteErrorFallback } from './RouteErrorFallback';
 
 const navItemClass = ({ isActive }: { isActive: boolean }) =>
-  [
-    'flex flex-col items-center gap-1 rounded-lg px-3 py-2 text-xs font-medium transition-colors',
-    isActive ? 'bg-primary text-primary-fg' : 'text-subtle hover:bg-muted hover:text-fg',
-  ].join(' ');
+  cn(
+    'flex flex-col items-center gap-1 rounded-control px-3 py-2 text-xs font-medium transition-colors',
+    isActive ? 'bg-primary text-primary-fg' : 'text-fg-muted hover:bg-muted hover:text-fg',
+  );
 
 /**
- * App shell = GNB (top) + LNB (left rail).
+ * App shell = GNB (top) + LNB (left rail). Pure UI / navigation only.
  * Route map (requirement):
- *   - Dashboard icon  → "/"        (대시보드)
- *   - Task icon       → "/task"    (할 일)
- *   - Account slot    → "/profile" when signed in (회원정보 아이콘),
- *                       "/sign-in" when signed out (로그인 아이콘)
- * The shell stays visible whether or not the user is signed in so the account
- * icon can toggle between login / profile.
+ *   Dashboard → "/", Task → "/task",
+ *   Account slot → "/profile" when signed in, "/sign-in" when signed out.
+ * The shell stays visible signed-in or not so the account icon can toggle.
+ * The Outlet is wrapped in an ErrorBoundary so a page crash keeps the nav alive.
  */
 export function AppLayout() {
   const authed = useIsAuthenticated();
+  const location = useLocation();
 
   return (
     <div className="flex min-h-screen">
@@ -53,7 +55,10 @@ export function AppLayout() {
       </nav>
 
       <main className="flex-1 px-6 py-8">
-        <Outlet />
+        {/* key on pathname → boundary resets when navigating to a new route */}
+        <ErrorBoundary FallbackComponent={RouteErrorFallback} key={location.pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
     </div>
   );

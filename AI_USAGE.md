@@ -17,9 +17,11 @@
 | 타입 생성 파이프라인          | `openapi.yaml` → `openapi-typescript` 로 타입 생성(설정을 AI가 구성)            |
 | MSW 목 핸들러(OAS 1:1)        | AI가 작성                                                                       |
 | 인증 골격(axios 401→refresh)  | AI가 단일 비행 재시도 인터셉터 구현                                             |
-| 공통 UI(Button/Modal/TextField), 라우팅, 레이아웃 | AI가 작성                                                          |
-| 문서(README, 본 문서, 세션 로그), CI | AI가 작성                                                               |
-| **페이지별 기능 구현**        | (이후 단계) — 진행 시 본 문서에 갱신 예정                                        |
+| 공통 UI(Button/Input/Dialog/FormField), 라우팅, 레이아웃 | AI가 작성 (Radix 기반, 디자인 토큰)                            |
+| 개발 컨벤션 적용             | 제공된 `docs/conventions/` 16문서를 AI가 읽고 스택에 맞춰 적용(폴더 구조·UI/로직 분리·토큰·React Compiler 등). 채택은 사람이 결정. |
+| **페이지별 기능 구현**        | AI가 작성 — 대시보드/로그인/목록(가상+무한 스크롤)/상세(삭제)/회원정보. 훅(비즈니스)+컨테이너+프레젠테이션 분리. |
+| 테스트                       | AI가 작성 — authStore·zod 스키마(경계값)·useTaskList(무한쿼리)·로그인 플로우(동작). |
+| 문서(README, CLAUDE.md, ADR, patterns, 본 문서, 세션 로그), CI | AI가 작성                                              |
 
 ## 핵심 프롬프트 요약 (원문 아님)
 
@@ -30,12 +32,16 @@
    → 본 스캐폴드 생성 및 푸시.
 3. "요구사항의 취지에 맞게 이 세션의 진행 기록도 제출용으로 남겨라(민감정보 제거)."
    → 본 문서 및 [`docs/AI_SESSION_LOG.md`](docs/AI_SESSION_LOG.md) 작성.
+4. "`conventions/`의 개발 컨벤션을 읽고 적용해서 기능 구현을 시작하라."
+   → 16개 컨벤션 문서를 스택에 맞춰 적용(폴더 구조·UI/로직 분리·토큰·Radix·React Compiler·에러 경계)
+   하고 5개 기능을 구현. React Compiler 켬 여부와 규칙 반영 방식은 사람이 선택.
 
 ## 사람이 검증한 내용
 
-- 스택 채택은 사람이 최종 결정(특히 스타일링 = Tailwind v4).
-- 스캐폴드 단계에서 `npm run typecheck` / `build` / `lint` / `test` 통과를 확인하고 커밋.
-- MSW 응답이 OAS 스키마와 일치하는지 핸들러 테스트로 확인.
+- 스택·컨벤션 적용 방식은 사람이 최종 결정(스타일링 = Tailwind v4, React Compiler 켬, 규칙 반영 위치).
+- 각 단계에서 `npm run typecheck` / `lint` / `test` / `build` 통과를 확인하고 커밋
+  (기능 구현 후: 타입 0 에러, lint 0 에러, 테스트 17개 통과, 빌드 성공 — React Compiler 산출물 번들 포함 확인).
+- MSW 응답이 OAS 스키마와 일치하는지, 로그인 폼 동작(제출 활성화·에러 모달)과 무한 쿼리 페이지네이션을 테스트로 확인.
 - 커밋 전 비밀정보(API 키, 개인/회사 민감정보) 미포함 확인 — 세션 로그의 개인 이메일·성명·채용
   링크 등은 마스킹.
 
