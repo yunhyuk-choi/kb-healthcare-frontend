@@ -15,9 +15,20 @@ function makeTasks(count: number): TaskItem[] {
   });
 }
 
+const DEFAULT_USER: UserResponse = {
+  // Neutral mock identity — no real personal data committed to the repo.
+  name: '홍길동',
+  memo: '프론트엔드 과제용 목 사용자입니다.',
+};
+
 // Mutable in-memory DB shared across handlers (delete mutates `tasks`).
 export const db: { tasks: TaskItem[]; user: UserResponse } = {
   tasks: makeTasks(137),
-  // Neutral mock identity — no real personal data committed to the repo.
-  user: { name: '홍길동', memo: '프론트엔드 과제용 목 사용자입니다.' },
+  user: { ...DEFAULT_USER },
 };
+
+/** Restore the DB to its seed state — used to isolate tests (see vitest.setup.ts). */
+export function resetDb() {
+  db.tasks = makeTasks(137);
+  db.user = { ...DEFAULT_USER };
+}
