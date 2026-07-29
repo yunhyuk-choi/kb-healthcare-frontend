@@ -1,15 +1,17 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from 'react-error-boundary';
-import { LayoutDashboard, ListTodo, LogIn, User } from 'lucide-react';
+import { LayoutDashboard, ListTodo, LogIn, LogOut, User } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useIsAuthenticated } from '@/stores/authStore';
+import { useLogout } from '@/feature/auth/hooks/useLogout';
 import { RouteErrorFallback } from './RouteErrorFallback';
 
+const navBase =
+  'flex flex-col items-center gap-1 rounded-control px-3 py-2 text-xs font-medium transition-colors';
+const navInactive = 'text-fg-muted hover:bg-muted hover:text-fg';
+
 const navItemClass = ({ isActive }: { isActive: boolean }) =>
-  cn(
-    'flex flex-col items-center gap-1 rounded-control px-3 py-2 text-xs font-medium transition-colors',
-    isActive ? 'bg-primary text-primary-fg' : 'text-fg-muted hover:bg-muted hover:text-fg',
-  );
+  cn(navBase, isActive ? 'bg-primary text-primary-fg' : navInactive);
 
 /**
  * App shell = GNB (top) + LNB (left rail). Pure UI / navigation only.
@@ -22,6 +24,7 @@ const navItemClass = ({ isActive }: { isActive: boolean }) =>
 export function AppLayout() {
   const authed = useIsAuthenticated();
   const location = useLocation();
+  const logout = useLogout();
 
   return (
     <div className="flex min-h-screen">
@@ -39,12 +42,24 @@ export function AppLayout() {
           <span>할 일</span>
         </NavLink>
 
-        <div className="mt-auto">
+        <div className="mt-auto flex flex-col gap-2">
           {authed ? (
-            <NavLink to="/profile" className={navItemClass} title="회원정보">
-              <User size={22} aria-hidden />
-              <span>회원정보</span>
-            </NavLink>
+            <>
+              {/* Logout sits above 회원정보 so login can be re-tested repeatedly. */}
+              <button
+                type="button"
+                onClick={logout}
+                className={cn(navBase, navInactive, 'cursor-pointer')}
+                title="로그아웃"
+              >
+                <LogOut size={22} aria-hidden />
+                <span>로그아웃</span>
+              </button>
+              <NavLink to="/profile" className={navItemClass} title="회원정보">
+                <User size={22} aria-hidden />
+                <span>회원정보</span>
+              </NavLink>
+            </>
           ) : (
             <NavLink to="/sign-in" className={navItemClass} title="로그인">
               <LogIn size={22} aria-hidden />

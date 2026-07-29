@@ -100,3 +100,7 @@ src/
 본 과제는 AI(Claude Code)를 활용해 진행했습니다. 사용 도구/모델, 적용 범위, 사람이 검증한 내용은
 [`AI_USAGE.md`](AI_USAGE.md) 에, 진행 과정의 의사결정 기록은
 [`docs/AI_SESSION_LOG.md`](docs/AI_SESSION_LOG.md) 에 정리했습니다.
+
+그리고 이 AI 협업을 여러 레포 규모에서 조율하기 위해 **직접 만든 오케스트레이션 프레임워크**가
+있습니다 → [`docs/ai-dlc-orchestrator.md`](docs/ai-dlc-orchestrator.md)
+([github.com/yunhyuk-choi/ai-dlc-orchestrator](https://github.com/yunhyuk-choi/ai-dlc-orchestrator)).

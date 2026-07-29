@@ -3,7 +3,9 @@ import { tv, type VariantProps } from 'tailwind-variants';
 import { cn } from '@/lib/cn';
 
 export const buttonVariants = tv({
-  base: 'inline-flex items-center justify-center gap-2 rounded-control font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed',
+  // cursor-pointer: Tailwind v4 preflight defaults buttons to the default cursor,
+  // so we opt back in (disabled:cursor-not-allowed still wins when disabled).
+  base: 'inline-flex cursor-pointer items-center justify-center gap-2 rounded-control font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed',
   variants: {
     // Disabled uses the disabled/disabled-fg tokens (design example: primary=blue, disabled=gray).
     variant: {

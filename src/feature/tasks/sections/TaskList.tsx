@@ -62,7 +62,7 @@ export function TaskList({
               <button
                 type="button"
                 onClick={() => onSelect(task.id)}
-                className="block h-full w-full rounded-card text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="block h-full w-full cursor-pointer rounded-card text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <TaskCard task={task} />
               </button>
