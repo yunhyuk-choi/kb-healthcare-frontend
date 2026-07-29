@@ -13,13 +13,15 @@ async function enableMocking() {
 }
 
 async function bootstrap() {
-  await enableMocking();
-  await bootstrapAuth(); // silent session restore before first paint
+  await enableMocking(); // MSW must intercept before any request fires
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <AppProviders />
     </StrictMode>,
   );
+  // Silent session restore runs AFTER first paint — its network round-trip is off
+  // the critical path. Route guards wait on authStore readiness instead.
+  void bootstrapAuth();
 }
 
 void bootstrap();

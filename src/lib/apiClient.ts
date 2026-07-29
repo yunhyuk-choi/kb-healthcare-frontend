@@ -70,12 +70,16 @@ api.interceptors.response.use(
 /**
  * Attempt a silent session restore on app boot. If the refresh cookie is present
  * the server returns a fresh access token; otherwise we stay logged out. Failure
- * is expected and swallowed.
+ * is expected and swallowed. Runs AFTER first paint (see main.tsx) so the refresh
+ * round-trip is not on the critical rendering path; route guards wait on
+ * `authStore.isReady()` instead.
  */
 export async function bootstrapAuth(): Promise<void> {
   try {
     await refreshAccessToken();
   } catch {
     /* not logged in — no-op */
+  } finally {
+    authStore.markReady();
   }
 }

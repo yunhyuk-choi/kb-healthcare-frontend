@@ -12,11 +12,14 @@ export function TaskCard({ task }: { task: TaskItem }) {
   return (
     <div className="flex h-full flex-col justify-center gap-1 rounded-card border border-border bg-surface px-4 py-3 transition-colors hover:border-border-strong">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="truncate font-semibold text-fg">{task.title}</h3>
+        {/* Not a heading — cards sit under the page <h1>; a heading here would
+            skip levels (a11y: heading-order). */}
+        <span className="truncate font-semibold text-fg">{task.title}</span>
         <span
           className={cn(
             'shrink-0 rounded-full px-2 py-0.5 text-xs font-medium',
-            isDone ? 'bg-muted text-fg-muted' : 'bg-primary/10 text-primary',
+            // Text colors chosen to meet WCAG AA 4.5:1 on their tinted backgrounds.
+            isDone ? 'bg-muted text-fg' : 'bg-primary/10 text-primary-hover',
           )}
         >
           {STATUS_LABEL[task.status]}

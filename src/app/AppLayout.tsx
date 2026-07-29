@@ -1,9 +1,11 @@
+import { Suspense } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from 'react-error-boundary';
 import { LayoutDashboard, ListTodo, LogIn, LogOut, User } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { useIsAuthenticated } from '@/stores/authStore';
 import { useLogout } from '@/feature/auth/hooks/useLogout';
+import { Spinner } from '@/components/ui/Feedback';
 import { RouteErrorFallback } from './RouteErrorFallback';
 
 const navBase =
@@ -72,7 +74,9 @@ export function AppLayout() {
       <main className="flex-1 px-6 py-8">
         {/* key on pathname → boundary resets when navigating to a new route */}
         <ErrorBoundary FallbackComponent={RouteErrorFallback} key={location.pathname}>
-          <Outlet />
+          <Suspense fallback={<Spinner />}>
+            <Outlet />
+          </Suspense>
         </ErrorBoundary>
       </main>
     </div>
