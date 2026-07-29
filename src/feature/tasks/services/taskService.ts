@@ -3,11 +3,14 @@ import type {
   DeleteTaskResponse,
   TaskDetailResponse,
   TaskListResponse,
+  TaskStatus,
 } from '@/shared/types/api';
 
-/** GET /api/task?page=n — one page of the task list. */
-export async function getTasks(page: number): Promise<TaskListResponse> {
-  const res = await api.get<TaskListResponse>('/api/task', { params: { page } });
+/** GET /api/task?page=n[&status=…] — one page of the task list (optionally filtered by status). */
+export async function getTasks(page: number, status?: TaskStatus): Promise<TaskListResponse> {
+  const res = await api.get<TaskListResponse>('/api/task', {
+    params: { page, ...(status ? { status } : {}) },
+  });
   return res.data;
 }
 

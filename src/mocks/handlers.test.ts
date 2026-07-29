@@ -55,3 +55,18 @@ describe('protected endpoints', () => {
     });
   });
 });
+
+describe('task list handler', () => {
+  it('filters to only DONE tasks when status=DONE', async () => {
+    const res = await fetch(`${BASE}/api/task?page=1&status=DONE`, {
+      headers: { Authorization: 'Bearer test' },
+    });
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.data).toHaveLength(20);
+    expect(
+      data.data.every((t: { status: string }) => t.status === 'DONE'),
+    ).toBe(true);
+    expect(data.hasNext).toBe(true);
+  });
+});
