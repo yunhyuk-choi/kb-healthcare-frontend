@@ -1,7 +1,7 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { authStore } from '@/stores/authStore';
 import { createTestQueryClient } from '@/test/utils';
@@ -43,11 +43,18 @@ afterAll(() => {
   global.ResizeObserver = originalRO;
 });
 
-function renderList() {
+// Exposes the current URL search string so tests can assert filter → URL sync.
+function LocationProbe() {
+  const location = useLocation();
+  return <div data-testid="search">{location.search}</div>;
+}
+
+function renderList(initialEntry = '/task') {
   const client = createTestQueryClient();
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={['/task']}>
+      <MemoryRouter initialEntries={[initialEntry]}>
+        <LocationProbe />
         <Routes>
           <Route path="/task" element={<TaskListPage />} />
           <Route path="/task/:id" element={<div>상세 화면</div>} />
@@ -77,5 +84,36 @@ describe('TaskListPage', () => {
     const card = await screen.findByText('할 일 #1');
     await user.click(card);
     await waitFor(() => expect(screen.getByText('상세 화면')).toBeInTheDocument());
+  });
+
+  // Status filter: default = 전체 (no status param), cards render.
+  it('defaults to 전체 (no filter) and renders cards', async () => {
+    renderList();
+    expect(await screen.findByText('할 일 #1')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '전체', pressed: true })).toBeInTheDocument();
+  });
+
+  // Clicking 완료 sets ?status=DONE and shows only DONE cards.
+  // Seed: done = i % 3 === 0, id = String(i+1) → id '1' DONE, id '2' TODO.
+  it('filters to DONE when 완료 is clicked and syncs the URL', async () => {
+    const user = userEvent.setup();
+    renderList();
+    // Under 전체, a TODO card (id '2') is visible.
+    expect(await screen.findByText('할 일 #2')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '완료' }));
+
+    await waitFor(() => expect(screen.getByTestId('search').textContent).toContain('status=DONE'));
+    expect(await screen.findByText('할 일 #1')).toBeInTheDocument(); // DONE card shows
+    await waitFor(() => expect(screen.queryByText('할 일 #2')).toBeNull()); // TODO card gone
+    expect(screen.getByRole('button', { name: '완료', pressed: true })).toBeInTheDocument();
+  });
+
+  // Landing directly on ?status=TODO shows 할 일 active and only TODO cards.
+  it('reads status=TODO from the URL on landing and shows only TODO cards', async () => {
+    renderList('/task?status=TODO');
+    expect(await screen.findByText('할 일 #2')).toBeInTheDocument(); // first TODO card
+    expect(screen.getByRole('button', { name: '할 일', pressed: true })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText('할 일 #1')).toBeNull()); // DONE card hidden
   });
 });
