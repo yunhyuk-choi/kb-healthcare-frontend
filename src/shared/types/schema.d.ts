@@ -299,6 +299,7 @@ export interface operations {
         parameters: {
             query: {
                 page: number;
+                status?: "TODO" | "DONE";
             };
             header?: never;
             path?: never;

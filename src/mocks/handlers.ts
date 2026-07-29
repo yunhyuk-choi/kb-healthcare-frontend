@@ -80,15 +80,23 @@ export const handlers = [
     return HttpResponse.json(body);
   }),
 
-  // GET /api/task?page=n
+  // GET /api/task?page=n[&status=TODO|DONE]
   http.get<PathParams, never, TaskListResponse | ErrorResponse>('/api/task', ({ request }) => {
     if (!isAuthed(request)) return errorJson('인증이 필요합니다.', 401);
-    const page = Math.max(1, Number(new URL(request.url).searchParams.get('page') ?? '1'));
+    const params = new URL(request.url).searchParams;
+    const page = Math.max(1, Number(params.get('page') ?? '1'));
+    // Filter at the API level first so pagination/hasNext are computed against the
+    // filtered set (client-side filtering would break infinite scroll page sizes).
+    const status = params.get('status');
+    const source =
+      status === 'TODO' || status === 'DONE'
+        ? db.tasks.filter((t) => t.status === status)
+        : db.tasks;
     const start = (page - 1) * PAGE_SIZE;
-    const slice = db.tasks.slice(start, start + PAGE_SIZE);
+    const slice = source.slice(start, start + PAGE_SIZE);
     const body: TaskListResponse = {
       data: slice,
-      hasNext: start + PAGE_SIZE < db.tasks.length,
+      hasNext: start + PAGE_SIZE < source.length,
     };
     return HttpResponse.json(body);
   }),
