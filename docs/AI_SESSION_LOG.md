@@ -102,3 +102,29 @@ jsdom origin(`localhost:3000`)으로 해석 → 테스트 fetch/axios를 같은 
 
 **검증(2차)**: 타입 0 에러 · lint 0 에러(경고 3: Fast Refresh 2 + 가상화 컴포넌트 compiler skip 1) ·
 테스트 17개 통과 · 빌드 성공(번들에 React Compiler 산출물 확인).
+
+## 9. 이후 개선 (3차) — v0.1.0 → v0.2.0
+
+> 이 문서는 자동 갱신이 아니라 마일스톤마다 사람이 갱신한다(전 이력은 git 커밋에 남음).
+
+- **UX**: 사이드바 로그아웃 버튼(로그인 반복 테스트용, 토큰·쿼리캐시·목 쿠키 정리), 할 일 카드
+  `cursor-pointer`(Tailwind v4가 버튼 기본 커서를 default로 두는 점 보정).
+- **소개 문서**: 지원자가 직접 만든 오케스트레이션 프레임워크 `ai-dlc-orchestrator` 소개 + GitHub 링크
+  (`docs/ai-dlc-orchestrator.md`).
+- **Lighthouse 개선(프로덕션 유효)**: 인증 부트스트랩을 첫 페인트 크리티컬 패스에서 제거(렌더 후 백그라운드
+  실행 + `authStore.isReady()` 가드), 라우트 기반 코드 스플리팅(React.lazy) — 메인 청크 203kB→64kB gzip.
+  접근성 대비(배지 색), heading-order(TaskCard h3→span), SEO(meta description·robots.txt).
+- **요구사항 체크리스트 검증**: `requirement.md` 전 항목을 동작 테스트로 실측(28 tests). 미검증 항목
+  (가상 스크롤·카드 클릭 이동·삭제 플로우·상세/404·대시보드 매핑·회원정보·GNB 토글·카드 title/memo)에
+  회귀 테스트 추가 + 테스트 격리(`resetDb`) + `docs/REQUIREMENTS-CHECKLIST.md` 문서화.
+  → 이슈 #1 등록 후 PR #2로 머지·닫음(GitHub API, gh 미설치 환경).
+
+## 10. 추가 기능 개발 (4차) — v0.2.0 → v0.3.0
+
+오케스트레이터(메인)가 이슈 등록·브랜치·PR·머지·검증을 맡고, 각 기능 구현은 **서브 에이전트에 위임**
+(프로젝트 `CLAUDE.md`/컨벤션 준수). 매 기능마다 요구사항 체크리스트와 대조해 회귀 방지.
+
+- 순서(직렬, 파일 충돌·의존성 근거): #4 API 상태 필터(목/OAS 최소 수정) → #2 목록 상태 필터
+  (ButtonGroup, URL searchParam 유지) → #3 대시보드 카드 클릭 → 필터된 목록 이동 → #1 상세 상태 토글
+  (재사용 Switch 컴포넌트 + 최소 PATCH 엔드포인트).
+- (진행 상황은 각 기능 머지 시 갱신)
