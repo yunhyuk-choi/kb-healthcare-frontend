@@ -153,6 +153,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+    patch:
+      # Minimal endpoint added for the status-toggle feature. Assumption: the real
+      # OAS may model status updates differently (e.g. a full task PUT); this keeps
+      # the surface minimal — a single status field — consistent with existing ops.
+      summary: Update task status
+      operationId: updateTaskStatus
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/TaskIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskStatusRequest'
+      responses:
+        '200':
+          description: Updated task
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskItem'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
     delete:
       summary: Delete task
       operationId: deleteTask
@@ -271,6 +306,18 @@ components:
           enum:
             - TODO
             - DONE
+    UpdateTaskStatusRequest:
+      # Minimal request body for the status-toggle feature (PATCH /api/task/{id}).
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - TODO
+            - DONE
     TaskListResponse:
       type: object
       additionalProperties: false
@@ -291,6 +338,7 @@ components:
         - title
         - memo
         - registerDatetime
+        - status
       properties:
         title:
           type: string
@@ -299,6 +347,11 @@ components:
         registerDatetime:
           type: string
           format: date-time
+        status:
+          type: string
+          enum:
+            - TODO
+            - DONE
     DeleteTaskResponse:
       type: object
       additionalProperties: false

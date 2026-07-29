@@ -104,7 +104,8 @@ export interface paths {
         delete: operations["deleteTask"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update task status */
+        patch: operations["updateTaskStatus"];
         trace?: never;
     };
 }
@@ -138,6 +139,10 @@ export interface components {
             /** @enum {string} */
             status: "TODO" | "DONE";
         };
+        UpdateTaskStatusRequest: {
+            /** @enum {string} */
+            status: "TODO" | "DONE";
+        };
         TaskListResponse: {
             data: components["schemas"]["TaskItem"][];
             hasNext: boolean;
@@ -147,6 +152,8 @@ export interface components {
             memo: string;
             /** Format: date-time */
             registerDatetime: string;
+            /** @enum {string} */
+            status: "TODO" | "DONE";
         };
         DeleteTaskResponse: {
             /** @constant */
@@ -385,6 +392,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeleteTaskResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Task not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    updateTaskStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["TaskIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTaskStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated task */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskItem"];
                 };
             };
             /** @description Unauthorized */

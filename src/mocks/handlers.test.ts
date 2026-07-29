@@ -13,6 +13,8 @@ function postJson(path: string, body: unknown) {
   });
 }
 
+const AUTH = { Authorization: 'Bearer test' };
+
 describe('sign-in handler', () => {
   it('returns access + refresh tokens for the demo credentials', async () => {
     const res = await postJson('/api/sign-in', {
@@ -68,5 +70,43 @@ describe('task list handler', () => {
       data.data.every((t: { status: string }) => t.status === 'DONE'),
     ).toBe(true);
     expect(data.hasNext).toBe(true);
+  });
+});
+
+describe('task status PATCH handler', () => {
+  // Seed: id '1' is DONE (i%3===0). PATCH it to TODO and confirm the echoed item
+  // plus a follow-up GET both reflect the persisted change. (resetDb isolates tests.)
+  it('updates status and the subsequent GET reflects it', async () => {
+    const patchRes = await fetch(`${BASE}/api/task/1`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...AUTH },
+      body: JSON.stringify({ status: 'TODO' }),
+    });
+    expect(patchRes.status).toBe(200);
+    const updated = await patchRes.json();
+    expect(updated).toMatchObject({ id: '1', status: 'TODO' });
+
+    const getRes = await fetch(`${BASE}/api/task/1`, { headers: AUTH });
+    expect(getRes.status).toBe(200);
+    const detail = await getRes.json();
+    expect(detail.status).toBe('TODO');
+  });
+
+  it('401s without a bearer token', async () => {
+    const res = await fetch(`${BASE}/api/task/1`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'TODO' }),
+    });
+    expect(res.status).toBe(401);
+  });
+
+  it('404s for an unknown task id', async () => {
+    const res = await fetch(`${BASE}/api/task/99999`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', ...AUTH },
+      body: JSON.stringify({ status: 'DONE' }),
+    });
+    expect(res.status).toBe(404);
   });
 });

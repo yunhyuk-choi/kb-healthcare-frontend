@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { Spinner, ErrorState } from '@/components/ui/Feedback';
 import { useTaskDetail } from '../hooks/useTaskDetail';
 import { useDeleteTask } from '../hooks/useDeleteTask';
+import { useUpdateTaskStatus } from '../hooks/useUpdateTaskStatus';
 import { TaskDetail } from '../sections/TaskDetail';
 import { TaskNotFound } from '../sections/TaskNotFound';
 import { DeleteTaskDialog } from '../sections/DeleteTaskDialog';
@@ -13,6 +14,7 @@ export function TaskDetailPage() {
   const { id = '' } = useParams();
   const { task, isLoading, isError, isNotFound, refetch } = useTaskDetail(id);
   const deleteMutation = useDeleteTask();
+  const updateStatusMutation = useUpdateTaskStatus(id);
   const [isDeleteOpen, setDeleteOpen] = useState(false);
 
   // 404 → dedicated screen with a way back to the list.
@@ -24,7 +26,14 @@ export function TaskDetailPage() {
   } else if (isError || !task) {
     body = <ErrorState message="할 일을 불러오지 못했습니다." onRetry={() => refetch()} />;
   } else {
-    body = <TaskDetail task={task} onDeleteClick={() => setDeleteOpen(true)} />;
+    body = (
+      <TaskDetail
+        task={task}
+        onToggleStatus={(next) => updateStatusMutation.mutate(next)}
+        isUpdating={updateStatusMutation.isPending}
+        onDeleteClick={() => setDeleteOpen(true)}
+      />
+    );
   }
 
   return (

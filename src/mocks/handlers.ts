@@ -7,7 +7,9 @@ import type {
   ErrorResponse,
   SignInRequest,
   TaskDetailResponse,
+  TaskItem,
   TaskListResponse,
+  UpdateTaskStatusRequest,
   UserResponse,
 } from '@/shared/types/api';
 
@@ -110,8 +112,21 @@ export const handlers = [
       title: task.title,
       memo: task.memo,
       registerDatetime: new Date(2026, 0, (Number(task.id) % 27) + 1).toISOString(),
+      status: task.status,
     };
     return HttpResponse.json(body);
+  }),
+
+  // PATCH /api/task/:id — minimal endpoint added for the status-toggle feature.
+  // ASSUMPTION: the real OAS may model status updates differently; here we take a
+  // single { status } field, mutate the shared DB, and echo back the updated TaskItem.
+  http.patch<{ id: string }, UpdateTaskStatusRequest, TaskItem | ErrorResponse>('/api/task/:id', async ({ request, params }) => {
+    if (!isAuthed(request)) return errorJson('인증이 필요합니다.', 401);
+    const task = db.tasks.find((t) => t.id === params.id);
+    if (!task) return errorJson('해당 할 일을 찾을 수 없습니다.', 404);
+    const { status } = (await request.json()) as UpdateTaskStatusRequest;
+    task.status = status;
+    return HttpResponse.json<TaskItem>(task);
   }),
 
   // DELETE /api/task/:id
