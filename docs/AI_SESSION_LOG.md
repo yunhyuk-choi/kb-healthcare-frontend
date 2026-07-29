@@ -127,4 +127,17 @@ jsdom origin(`localhost:3000`)으로 해석 → 테스트 fetch/axios를 같은 
 - 순서(직렬, 파일 충돌·의존성 근거): #4 API 상태 필터(목/OAS 최소 수정) → #2 목록 상태 필터
   (ButtonGroup, URL searchParam 유지) → #3 대시보드 카드 클릭 → 필터된 목록 이동 → #1 상세 상태 토글
   (재사용 Switch 컴포넌트 + 최소 PATCH 엔드포인트).
-- (진행 상황은 각 기능 머지 시 갱신)
+
+**완료(전부 이슈→서브에이전트 구현→오케스트레이터 검증→PR→머지→이슈 닫기):**
+- API 상태 필터 — 이슈 #3 / PR #4 (GET /api/task 에 optional status)
+- 목록 필터 UI — 이슈 #5 / PR #6 (재사용 ButtonGroup + URL searchParam)
+- 대시보드 카드 링크 — 이슈 #7 / PR #8 (dl 대신 div+Link — a11y 유효성)
+- 상세 상태 토글 — 이슈 #9 / PR #10 (재사용 Switch + PATCH /api/task/{id} + invalidate)
+
+**오케스트레이션 규율**: 코드 구현은 서브에이전트에 위임하되, 각 결과를 **독립 지상검증**
+(typecheck/lint/test/build 재실행). #3에서 서브에이전트가 `<dl>` 아래 `<a>`를 둔 유효성 위반을
+검증 중 발견해 오케스트레이터가 직접 수정. 매 기능마다 원본 요구사항 테스트(28개) 회귀 없음 확인.
+최종 **44 tests** 통과.
+
+**API 최소 수정 원칙**: 필터는 optional `status` query param, 상태 변경은 최소 PATCH 엔드포인트 +
+TaskDetailResponse.status 추가 — 모두 OAS/목에 반영하고 가정 주석 명시.

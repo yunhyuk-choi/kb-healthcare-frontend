@@ -76,3 +76,17 @@
 |---|---|---|---|
 | A1 | MSW 등 최소 방법 + 구성 코드 제출 | ✅ | [src/mocks/](../src/mocks/) (handlers·browser·node·seed) |
 | A2 | openapi.yaml (OAS 3.1) 기준 우선 | ✅ | [openapi.yaml](../openapi.yaml) → openapi-typescript 생성, 핸들러 응답이 스키마와 일치 (`handlers.test.ts`) |
+
+---
+
+## 추가 기능 (v0.3.0) — 원본 요구사항과 별개, 회귀 없음
+
+아래는 과제 원본 이후 추가 개발한 기능. **원본 요구사항 항목은 전부 통과 유지**(총 44 tests).
+각 기능은 이슈→PR→머지→닫기로 진행.
+
+| 기능 | 상태 | 근거 |
+|---|---|---|
+| API 상태 필터 (GET /api/task?status, optional) | ✅ | 이슈 #3 / PR #4 · `handlers.test.ts`·`useTaskList.test.tsx` |
+| 목록 상태 필터 UI (전체/할일/완료, URL searchParam) | ✅ | 이슈 #5 / PR #6 · [ButtonGroup.tsx](../src/components/ui/ButtonGroup.tsx)·`TaskListPage.test.tsx` |
+| 대시보드 카드 클릭 → 필터된 목록 이동 | ✅ | 이슈 #7 / PR #8 · `DashboardPage.test.tsx` |
+| 상세 상태 토글 (할일↔완료, 재사용 Switch + PATCH) | ✅ | 이슈 #9 / PR #10 · [Switch.tsx](../src/components/ui/Switch.tsx)·`TaskDetailPage.test.tsx` |
