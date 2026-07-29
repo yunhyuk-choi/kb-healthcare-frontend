@@ -39,6 +39,24 @@ describe('TaskDetailPage', () => {
     expect(screen.getByRole('link', { name: '목록으로' })).toBeInTheDocument();
   });
 
+  // Checklist: 상태 토글 — 스위치로 할 일(TODO) ↔ 완료(DONE) 전환, 뮤테이션+무효화 후 반영.
+  it('toggles status via the switch and reflects the persisted change', async () => {
+    const user = userEvent.setup();
+    renderDetail('2'); // seed id '2' is TODO (i%3!==0)
+    await screen.findByText('할 일 #2');
+
+    const toggle = screen.getByRole('switch');
+    expect(toggle).toHaveAttribute('aria-checked', 'false');
+
+    await user.click(toggle);
+
+    // After PATCH + detail invalidation refetch, the switch shows the DONE state.
+    await waitFor(() =>
+      expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true'),
+    );
+    expect(await screen.findByRole('switch', { name: '완료' })).toBeInTheDocument();
+  });
+
   // Checklist: 삭제 모달 — input이 :id와 일치할 때만 제출 활성화, 제출 시 목록으로 redirect.
   it('enables 제출 only when the typed id matches, then redirects to the list', async () => {
     const user = userEvent.setup();
